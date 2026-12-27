@@ -1,0 +1,19 @@
+{
+  "name": "Dragon Wars: The Hearthfires of Everhollow",
+  "short_name": "Dragon Wars",
+  "description": "Walk through autumn orchards, farm through four seasons, befriend and raise dragons, and light the Hearthfires again.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#2a1712",
+  "theme_color": "#2a1712",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
