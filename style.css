@@ -678,3 +678,12 @@ body.skyward :is(#title,#banner,#hud,#hudR,#toasts,#act,#hint,#goal,#purse,#date
 .journal p.hungry{display:flex;align-items:center;gap:.4em;margin:calc(var(--u)*10) 0 0;color:#8a2f16}.journal p.hungry .em{flex:none;width:1.5em;height:1.5em}
 #moves.five{gap:calc(var(--u)*12)}#moves.five .mv.el{width:calc(var(--u)*160);padding-left:calc(var(--u)*34);font-size:calc(var(--u)*20)}#moves.five .mv.el>.em{width:calc(var(--u)*44);height:calc(var(--u)*44);margin-top:calc(var(--u)*-22)}#moves.five .mv.tiny,#moves.five .mv.two>span{font-size:calc(var(--u)*15)}
 .split #moves.five .mv.el{width:100%;font-size:calc(var(--u)*28)}.split #moves.five .mv.el:first-child{grid-column:1/3}.split #moves.five{grid-auto-rows:minmax(0,calc(var(--u)*92))!important}
+/* the figures on the ice: six sheets to choose from */
+.body:has(>.rink){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.rink{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*14);align-content:space-evenly}.rink .card{grid-template-columns:1fr auto;gap:0 calc(var(--u)*8);padding:calc(var(--u)*8) calc(var(--u)*8) calc(var(--u)*8);font-size:calc(var(--u)*30)}.rink canvas{grid-column:1/3;width:100%;height:auto;border-radius:calc(var(--u)*8);box-shadow:0 0 0 calc(var(--u)*3) #8a5a34}.rink b{font-weight:400;padding:calc(var(--u)*7) 0 0 calc(var(--u)*4)}.rink small{font-size:calc(var(--u)*23);color:var(--soft);padding:calc(var(--u)*9) calc(var(--u)*4) 0 0}.tall .rink{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* a title under the board of a game that is already running */
+body.gaming #title.top{padding-top:calc(max(var(--u)*12,var(--st,0px)) + var(--u)*132)}
+/* the four weeks in the calendar */
+.week div.wk{background:linear-gradient(var(--wk),#f6d597 62%)}.week div.wk.now{box-shadow:inset 0 0 0 calc(var(--u)*4) #d9632f}.wk.leaves{--wk:#e98a4a}.wk.ice{--wk:#8ccbe6}.wk.bloom{--wk:#f0a3b4}.wk.glow{--wk:#63c0c8}.week div.wk small{color:#5a2a1c}
+.journal .week div.wk.now{background:linear-gradient(var(--wk),#fff3d0 66%)}
+/* the kite: its name stands low, where no notes are */
+.kiting .uptop{top:63%}.kiting .uptop.on{animation-duration:3.6s}.kiting .uptop h2{font-size:calc(var(--u)*44)}
