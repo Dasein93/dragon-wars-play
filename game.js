@@ -10061,11 +10061,12 @@ const JOURNAL = (() => {
     };
     const PAGES = {
       Team(l, r) {
-        const d = nestSel === null ? G.team[sel] ||= G.team[sel = 0] : G.nest[nestSel], s = SPECIES[d.s], pick = (i, n) => () => { sel = n ? 0 : i; nestSel = n ? i : null; play('ui_move', 1.1); draw(); };
+        if (!G.team[sel]) sel = 0; if (nestSel !== null && !G.nest[nestSel]) nestSel = null; const d = nestSel === null ? G.team[sel] : G.nest[nestSel], s = SPECIES[d?.s], pick = (i, n) => () => { sel = n ? 0 : i; nestSel = n ? i : null; play('ui_move', 1.1); draw(); };
         l.head(opt.must ? 'Who goes next?' : 'My dragons', el('small', '', `${G.team.length} of 6`));
         if (!fight) { const you = el('button', 'card you', DRESS.head(DRESS.of()), el('div', 'top', el('span', '', G.name || 'Wren'), el('span', 'chip', 'Mirror')), el('small', '', DRESS.wear(DRESS.of().w).n)); you.onclick = async () => { play('ui_move'); await DRESS.page(); satchel('Team'); }; l.add(you); }
         l.add(el('div', 'dens', ...G.team.map((d, i) => { const b = home(SPECIES[d.s].t, '', beast(d.s, tall() ? 60 : G.nest.length && !fight ? 70 : 76, tall() ? 112 : 170, d)), c = el('button', 'card nook'+(d.nw?.length ? ' news' : '')+(d.hp <= 0 ? ' out' : '')+(nestSel === null && i === sel ? ' on' : ''), b, el('span', 'lv_', d.hp <= 0 ? 'Worn out' : 'Lv '+d.l), el('div', 'top', el('span', '', RULES.nameOf(d)), d.h ? icon(ITEMS[d.h]) : null), hpBar(d)); c.onclick = pick(i); return c; }), ...Array.from({ length: fight ? 0 : 6-G.team.length }, () => el('div', 'nook empty', 'Room for a friend'))));
         if (G.nest.length && !fight) l.add(el('h3', '', `Resting in the nest (${G.nest.length})`), el('div', 'nest', ...G.nest.map((d, i) => { const b = el('button', 'mini'+(i === nestSel ? ' on' : ''), face(d), el('small', '', 'Lv '+d.l)); b.setAttribute('aria-label', RULES.nameOf(d)); b.title = RULES.nameOf(d); b.onclick = pick(i, 1); return b; })));
+        if (!d) { r.head('Nobody yet'); r.add(el('p', 'sub', 'Three young dragons sit by the fire in Everhollow. One of them would like to walk with you.')); return; } /* on the first morning */
         const xp = el('div', 'xp', el('i')); xp.firstChild.style.transform = `scaleX(${clamp(d.xp/RULES.next(d.l))})`; r.head(RULES.nameOf(d), badge(s.t), !fight && nestSel === null && button('Rename', async () => { await rename(d); draw(); }, 'mini'));
         tallest = tall() && G.nest.length && !fight ? 128 : 166; r.add(den(d.s, d, el('span', 'tag', `${d.name ? s.n+', l' : 'L'}evel ${d.l}`), d.g ? el('span', 'tag rare', d.g > 1 ? 'Golden' : 'Rare colours') : null, el('span', 'tag love', hearts(RULES.love(d), 5))), xp, side === 'Its life' && !d.boss && !fight ? null : powers(d)); tallest = 166;
         const acts = [chipOf('Moves', side === 'Moves', () => { side = 'Moves'; draw(); }), !d.boss && chipOf('About', side === 'About', () => { side = 'About'; draw(); }), !d.boss && !fight && !VISIT.on && chipOf('Its life', side === 'Its life', () => { side = 'Its life'; draw(); }, d.q ? ' fresh' : '')]; if (d.boss || (fight || VISIT.on) && side === 'Its life') side = 'Moves';
@@ -12136,7 +12137,7 @@ const LIFE = (() => {
   const newDay = async quiet => {
     const d = today(), from = G.day ?? d; G.day = d; const was = date(from), now = date(d); for (let i = from+1; i <= d; i++) { FARM.grow(i); EGGS.morning(i); TRIPS.morning(i); HILLHOUSE.morning(i); } DUEL.morning(d); KIN.morning(d); post(); G.ship = FARM.ship(from);
     if (!quiet && !self.GLIMPSE?.stage) { banner(when(now), `${WEEK[now.wd]}, ${SKYWORD[weather()]}${feast() ? '. Today: '+feast().name : ''}`, 'top'); wait(3200).then(unbanner); play(now.season !== was.season ? 'jin_season' : 'jin_morning', 1, .7); }
-    return { was, now, turned: now.season !== was.season };
+    return { was, now, turned: now.season !== was.season || !MAPS[G.map]?.room && WONDER.turns(from, d) };
   };
   const step = (dt, free) => {
     if (!G.flags.starter || VISIT.on) return; if (G.day === undefined) { G.day = today(); post(); }
@@ -19992,10 +19993,13 @@ self.WONDER = (() => {
   const F = () => FIELD, H = () => F().hero, C = 8, WEEK = { autumn: 'leaves', winter: 'ice', spring: 'bloom', summer: 'glow' }, quick = ms => wait(self.fast ? 1 : ms), near = (a, b) => Math.hypot(a.x-b.x, (a.y-b.y)*1.3);
   const state = () => G.wonder ||= { open: {}, fig: {}, won: 0, lost: 0 };
   // the days between the two feasts of a season
-  const id = () => { if (self.wonder_ !== undefined) return self.wonder_; if (!G.flags.rival1 || self.VISIT?.on) return null; const q = LIFE.date(); return q.day >= 6 && q.day <= 11 ? WEEK[q.season] : null; };
+  const week = d => { const q = LIFE.date(d); return q.day >= 6 && q.day <= 11 ? WEEK[q.season] : null; };
+  const id = () => { if (self.wonder_ !== undefined) return self.wonder_; if (!G.flags.rival1 || self.VISIT?.on) return null; return week(); };
+  // has one of the weeks begun or ended between two days? Then the land has to be drawn new, also for somebody who stands in the middle of it
+  const turns = (a, b) => self.wonder_ === undefined && !!G.flags.rival1 && week(a) !== week(b);
   // what the calendar says about them, once you have seen them
   const NAMES = { leaves: ['The Big Leaf Fall', 'everything lies up to your knees in leaves, in the village, the orchard and on your farm.', 'nell'], ice: ['The Frozen Lake', 'the ice on Willowmere is thick enough to skate on.', 'ines'], bloom: ['The Open Meadows', 'buds open wherever you walk, and Skylark Meadow is waiting.', 'bea'], glow: ['The Glowing Water', 'after dark there is light in the lake, the marsh and the sea.', 'marlo'] };
-  const known = d => { const q = LIFE.date(d), k = q.day >= 6 && q.day <= 11 ? WEEK[q.season] : null; return k && G.wonder?.open[k] ? k : null; };
+  const known = d => { const k = week(d); return k && G.wonder?.open[k] ? k : null; };
   let game = null, map = '', asked = false, T = 0, eye_ = null, slow = 0;
 
   // ---------- winter: the lake is frozen ----------
@@ -20198,13 +20202,14 @@ self.WONDER = (() => {
   async function first() {
     const w = id(), S_ = state(), y = LIFE.date().year, [who, text] = OPEN[w] || []; if (w === 'bloom' && G.map === 'skylark') { if (S_.sky_ !== y && F().npcs.some(n => n.who === 'bea')) { S_.sky_ = y; F().hold(1); try { await F().rush('bea'); await scene('bloom_here'); save(); } finally { F().hold(-1); } } return; } if (w === 'glow' && G.map === 'lake') { if (S_.lake_ !== y && F().npcs.some(n => n.who === 'marlo')) { const been = S_.lake_; S_.lake_ = S_.open.glow = y; F().hold(1); try { await F().rush('marlo'); await scene(been ? 'glow_again' : 'glow_open'); if (!been) toast(F().rideable() ? 'On your dragon’s back you can cross the lake now. Marlo knows a game.' : 'Marlo knows a game for a night like this.', 'marlo'); LIFE.grow('marlo', 20); save(); } finally { F().hold(-1); } } return; } if (!who || S_.open[w] === y || !(w === 'leaves' ? ['tomas', 'nell'] : [who]).every(q => F().npcs.some(n => n.who === q && !n.a.hide))) return; asked = true; const again = S_.open[w]; S_.open[w] = y; F().hold(1); try { await F().rush(who); await scene(w === 'glow' ? again ? 'glow_tell2' : 'glow_tell' : again ? w+'_again' : w+'_open'); if (!again) toast(text, who); LIFE.grow(who, 20); save(); } finally { F().hold(-1); }
   }
-  const enter = m => { map = m; game = null; asked = false; eye_ = null; slow = 0; holes(m); heaps = []; due = m; BLOOM.enter(m); GLOW.enter(m); WONDER.extra = [...floor]; fresh = 1.2; }; let fresh = 0, due = '';
+  let stood = false; /* on the ice, a moment ago */
+  const enter = m => { if (stood && map === m && !frozen(m)) toast('The ice has gone back into the lake. Ines called you ashore just in time.', 'ines'); stood = false; map = m; game = null; asked = false; eye_ = null; slow = 0; holes(m); heaps = []; due = m; BLOOM.enter(m); GLOW.enter(m); WONDER.extra = [...floor]; fresh = 1.2; }; let fresh = 0, due = '';
   function step(dt, free) {
-    T += dt; if (due) { due = ''; pile(G.map); } if (leafy(G.map)) rake(dt); else { if (S.ground?.week?.[0]) S.ground.week = null; BLOOM.step(dt, free && !game); GLOW.step(dt, free && !game); } if (frozen(G.map)) { draw(); below(dt); } game?.step?.(dt); if (free && !game && !asked && LAND[id()]?.(G.map) && (fresh -= dt) < 0 && !F().cinema) void first();
+    T += dt; if (due) { due = ''; pile(G.map); } if (leafy(G.map)) rake(dt); else { if (S.ground?.week?.[0]) S.ground.week = null; BLOOM.step(dt, free && !game); GLOW.step(dt, free && !game); } if (frozen(G.map)) { draw(); below(dt); stood = icy(H().x, H().y); } game?.step?.(dt); if (free && !game && !asked && LAND[id()]?.(G.map) && (fresh -= dt) < 0 && !F().cinema) void first();
   }
   // what the games of the other weeks borrow from here
   const kit = { play_, board, dot, fly, confetti, clear, curtain: (...a) => curtain(...a), heaps(off) { for (const h of heaps) h.a.hide = off; if (!off) { WONDER.extra = [...floor, ...heaps.map(h => h.a)]; F().list(); } } };
-  return { NAMES, known, kit, dim, pickFigure, get heavy() { return game?.heavy || 1; }, HEAPS, get heaps() { return heaps; }, leap, things, HOLES, hole, grip: () => slow ? [.62, 2] : [1, 1], eye: () => game?.eye || eye_ && [...eye_], id, frozen, icy, flow, enter, step, heel, skate, spot, speak, figure, slither, FIGURES, state, extra: [], get game() { return game; }, liquid: (m, l) => frozen(m) ? 5 : l, seen: () => state().open };
+  return { NAMES, known, turns, kit, dim, pickFigure, get heavy() { return game?.heavy || 1; }, HEAPS, get heaps() { return heaps; }, leap, things, HOLES, hole, grip: () => slow ? [.62, 2] : [1, 1], eye: () => game?.eye || eye_ && [...eye_], id, frozen, icy, flow, enter, step, heel, skate, spot, speak, figure, slither, FIGURES, state, extra: [], get game() { return game; }, liquid: (m, l) => frozen(m) ? 5 : l, seen: () => state().open };
 })();
 
 // ==================== leafgames.js ====================
@@ -24392,7 +24397,7 @@ async function lessons() {
   await wait(2600); await tell(finger ? 'Tap where you want to go, or drag to walk.' : 'Walk with the arrow keys, or with W, A, S and D.', () => Math.hypot(F.hero.x-x, F.hero.y-y) > 90 || G.flags.starter);
   await tell(finger ? 'Three dragons are waiting by the fire. Tap on one.' : 'Walk up to a dragon by the fire, and press E.', () => G.flags.starter);
 }
-async function resume(g) { const m = BOOKMARK.open(g); VISIT.drop(); G = { ...NEW(), ...g, opts: { ...NEW().opts, ...g.opts } }; VISIT.named(); for (const d of [...G.team, ...G.nest]) RULES.born(d); // saves from before dragons had a temperament
+async function resume(g) { const m = BOOKMARK.open(g); VISIT.drop(); G = { ...NEW(), ...g, opts: { ...NEW().opts, ...g.opts } }; for (const k of ['team', 'nest']) G[k] = (G[k] || []).filter(d => SPECIES[d?.s]); /* a page once left an empty place behind */ VISIT.named(); for (const d of [...G.team, ...G.nest]) RULES.born(d); // saves from before dragons had a temperament
   const { map, x, y } = G; applyOpts(); await curtain(async () => { await FIELD.enter(MAPS[map] ? map : 'village', x, y); }); if (m) return FIELD.goOn(m); banner(MAPS[G.map].n, `Welcome back, ${G.name}`, 'top'); wait(1900).then(unbanner); }
 const applyOpts = () => { SOUND.set('music', G.opts.music); SOUND.set('sound', G.opts.sound); SOUND.set('voice', G.opts.voice ?? 1); speed = [.6, 1, 2.2][G.opts.talk] || 1; };
 async function ENDING() {
