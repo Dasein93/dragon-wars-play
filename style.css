@@ -194,8 +194,8 @@ body.talks #hud,body.talks #belt{opacity:0;transition:opacity .35s}
 .split #play .sign{top:calc(var(--vh) + var(--u)*14);left:calc(var(--u)*20);right:calc(var(--u)*20);width:auto;font-size:calc(var(--u)*27)}
 .split #play .cross,.split #play.touch .cross{display:grid;position:absolute;left:calc(var(--u)*24);bottom:max(calc(var(--u)*20),var(--sb));grid-template-columns:repeat(3,calc(var(--u)*100));grid-auto-rows:calc(var(--u)*96);gap:calc(var(--u)*4)}.split #play .do button{width:calc(var(--u)*184);height:calc(var(--u)*62)}
 .recall #caption{font-size:calc(var(--u)*30)}
-#caption.low{font-size:calc(var(--u)*30);padding:0 max(18vw,calc(var(--u)*230))}.split #caption.low{padding:0 5vw}.tall #caption.low{padding:0 6vw;bottom:calc(var(--sb) + var(--u)*150)}.playing #hint{display:none}body.playing #hud,body.playing #hud button{opacity:0;pointer-events:none}
-.split.speaks #play .sign{visibility:hidden}.split #play .do kbd{display:none}.big:not(.split) #caption.low{font-size:calc(var(--u)*24)}
+#caption.low{font-size:calc(var(--u)*30);padding:0 max(18vw,calc(var(--u)*230))}.split #caption.low{padding:0 4vw;font-size:calc(var(--u)*26)}.tall #caption.low{padding:0 6vw;bottom:calc(var(--sb) + var(--u)*150)}.playing #hint{display:none}body.playing #hud,body.playing #hud button{opacity:0;pointer-events:none}
+.split #play .sign{transition:opacity .2s .6s}.split.speaks #play .sign{opacity:0;pointer-events:none;transition:opacity .15s}.split #play .do kbd{display:none}.big:not(.split) #caption.low{font-size:calc(var(--u)*24)}
 
 #caption.song{font-size:calc(var(--u)*46);font-style:italic;color:#ffeec4;letter-spacing:.01em}#caption .note{color:#ffd98a;font-style:normal;margin-right:.4em}.mv.skip{position:fixed;z-index:6;right:max(calc(var(--u)*22),env(safe-area-inset-right));top:max(calc(var(--u)*22),env(safe-area-inset-top));width:auto;opacity:.75;font-size:calc(var(--u)*24)}.mv.skip:is(:hover,:focus-visible){opacity:1}
 .map .ico.pin{position:absolute;width:calc(var(--u)*46);height:calc(var(--u)*52);margin:calc(var(--u)*-46) 0 0 calc(var(--u)*-23);filter:drop-shadow(0 2px 2px #1a0d1a)}
