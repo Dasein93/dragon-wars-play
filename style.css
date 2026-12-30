@@ -1025,3 +1025,7 @@ body.dreaming #meP2 .marks{max-width:112%;flex-wrap:wrap-reverse}.dreaming:not(.
 /* a question mark that can be answered, and the page behind it (rumour.js) */
 .journal .grid button.near::after,.journal .grid button.sought::after{content:'★';position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*1);font-size:calc(var(--u)*24);line-height:1;color:#d9791f}.journal .grid button.near.none,.journal .grid button.sought.none{opacity:.85}.journal .grid button.sought::after{font-size:calc(var(--u)*34);color:#d8401f}
 .journal p.rumsay{font-style:italic;line-height:1.25;border-left:calc(var(--u)*4) solid #d9a45b;padding-left:calc(var(--u)*14)}.den.asks .beast{margin-right:calc(var(--u)*150)}.den .rumgo{position:absolute;z-index:3;right:calc(var(--u)*12);bottom:calc(var(--u)*12);min-height:max(calc(var(--u)*56),44px)}.den .rumgo.is{filter:saturate(.45)}.den.asks .beast{translate:calc(var(--u)*-84) 0}
+/* a newer version of the game waits: on the title page */
+#start .menu .fresh{width:auto;min-width:calc(var(--u)*300);padding-inline:calc(var(--u)*22);font-size:calc(var(--u)*32);animation:freshly 2.4s ease-in-out infinite}
+.tall #start .menu .fresh.mv,.tall #start .menu .fresh+.film:last-child{grid-column:1/-1;justify-self:center}.tall #start .menu .fresh.mv{width:auto}.tall #start .menu .fresh~:last-child:nth-child(even){grid-column:auto;justify-self:auto}
+@keyframes freshly{50%{filter:brightness(1.12) drop-shadow(0 0 calc(var(--u)*12) #ffd98a)}}
